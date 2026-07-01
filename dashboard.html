@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparativa de LLMs</title>
+<style>
+  :root {
+    --bg: #f7f7f8;
+    --card-bg: #ffffff;
+    --border: #e4e4e7;
+    --text: #18181b;
+    --text-muted: #71717a;
+    --accent: #d97757;
+    --active: #15803d;
+    --active-bg: #f0fdf4;
+    --preview: #b45309;
+    --preview-bg: #fffbeb;
+    --legacy: #6b7280;
+    --legacy-bg: #f4f4f5;
+    --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 40px 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 32px;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .table-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  thead th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    background: #fafafa;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: #fafafa;
+  }
+
+  .provider-group td {
+    padding-top: 18px;
+  }
+
+  tbody tr.first-of-provider td {
+    border-top: 2px solid var(--border);
+  }
+
+  tbody tr.first-of-provider:first-child td {
+    border-top: none;
+  }
+
+  .provider-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-claude { background: #d97757; }
+  .dot-gpt { background: #10a37f; }
+  .dot-gemini { background: #4285f4; }
+  .dot-grok { background: #1d1d1f; }
+  .dot-deepseek { background: #4d6bfe; }
+
+  .version {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .strength {
+    color: var(--text);
+    max-width: 360px;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .status-active {
+    color: var(--active);
+    background: var(--active-bg);
+  }
+
+  .status-preview {
+    color: var(--preview);
+    background: var(--preview-bg);
+  }
+
+  .status-legacy {
+    color: var(--legacy);
+    background: var(--legacy-bg);
+  }
+
+  footer {
+    margin-top: 20px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  @media (max-width: 700px) {
+    body { padding: 20px 12px; }
+    table { font-size: 0.85rem; }
+    thead th, tbody td { padding: 10px 12px; }
+    .strength { max-width: 220px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Comparativa de modelos LLM</h1>
+    <p class="subtitle">Vista general de los modelos principales por proveedor — datos de ejemplo, junio 2026</p>
+  </header>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Modelo</th>
+          <th>Versión</th>
+          <th>Fortaleza</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <footer>Datos de ejemplo con fines ilustrativos. Verifica las fichas oficiales de cada proveedor antes de tomar decisiones.</footer>
+</div>
+
+<script>
+  const data = [
+    {
+      provider: "Claude (Anthropic)",
+      dot: "dot-claude",
+      rows: [
+        { model: "Claude Fable 5", version: "fable-5", strength: "Razonamiento de máxima exigencia y trabajo agéntico de largo horizonte", status: "Activo" },
+        { model: "Claude Opus 4.8", version: "opus-4-8", strength: "El modelo de mayor capacidad de la gama Opus: trabajo agéntico autónomo, análisis profundo y memoria", status: "Activo" },
+        { model: "Claude Sonnet 5", version: "sonnet-5", strength: "Mejor equilibrio velocidad/inteligencia; calidad cercana a Opus en código y tareas agénticas", status: "Activo" },
+        { model: "Claude Haiku 4.5", version: "haiku-4-5", strength: "Más rápido y económico para tareas simples y de alto volumen", status: "Activo" }
+      ]
+    },
+    {
+      provider: "GPT (OpenAI)",
+      dot: "dot-gpt",
+      rows: [
+        { model: "GPT-5.1", version: "gpt-5.1", strength: "Modelo insignia: razonamiento general, multimodalidad y uso de herramientas", status: "Activo" },
+        { model: "GPT-5.1 mini", version: "gpt-5.1-mini", strength: "Versión ligera para respuestas rápidas y costo reducido", status: "Activo" },
+        { model: "GPT-4o", version: "gpt-4o", strength: "Modelo multimodal en tiempo real (voz, visión, texto)", status: "Heredado" }
+      ]
+    },
+    {
+      provider: "Gemini (Google)",
+      dot: "dot-gemini",
+      rows: [
+        { model: "Gemini 3 Pro", version: "gemini-3-pro", strength: "Ventana de contexto muy amplia y fuerte integración multimodal", status: "Activo" },
+        { model: "Gemini 3 Flash", version: "gemini-3-flash", strength: "Latencia baja y costo optimizado para tareas de alto volumen", status: "Activo" },
+        { model: "Gemini 2.0 Flash", version: "gemini-2.0-flash", strength: "Generación anterior, aún disponible para cargas existentes", status: "Heredado" }
+      ]
+    },
+    {
+      provider: "Grok (xAI)",
+      dot: "dot-grok",
+      rows: [
+        { model: "Grok 4", version: "grok-4", strength: "Razonamiento avanzado con acceso a datos en tiempo real vía X", status: "Activo" },
+        { model: "Grok 4 Fast", version: "grok-4-fast", strength: "Variante rápida orientada a uso conversacional masivo", status: "Activo" }
+      ]
+    },
+    {
+      provider: "DeepSeek",
+      dot: "dot-deepseek",
+      rows: [
+        { model: "DeepSeek V3.2", version: "deepseek-v3.2", strength: "Modelo de propósito general de código abierto, fuerte en programación", status: "Activo" },
+        { model: "DeepSeek R1", version: "deepseek-r1", strength: "Especializado en razonamiento paso a paso, bajo costo", status: "Activo" }
+      ]
+    }
+  ];
+
+  const statusClass = {
+    "Activo": "status-active",
+    "Vista previa": "status-preview",
+    "Heredado": "status-legacy"
+  };
+
+  const tbody = document.getElementById("table-body");
+  const frag = document.createDocumentFragment();
+
+  data.forEach(group => {
+    group.rows.forEach((row, idx) => {
+      const tr = document.createElement("tr");
+      if (idx === 0) tr.classList.add("first-of-provider");
+
+      const tdModel = document.createElement("td");
+      if (idx === 0) {
+        const cell = document.createElement("div");
+        cell.className = "provider-cell";
+        const dot = document.createElement("span");
+        dot.className = `dot ${group.dot}`;
+        cell.appendChild(dot);
+        cell.appendChild(document.createTextNode(row.model));
+        tdModel.appendChild(cell);
+      } else {
+        tdModel.textContent = row.model;
+        tdModel.style.paddingLeft = "37px";
+      }
+
+      const tdVersion = document.createElement("td");
+      tdVersion.className = "version";
+      tdVersion.textContent = row.version;
+
+      const tdStrength = document.createElement("td");
+      tdStrength.className = "strength";
+      tdStrength.textContent = row.strength;
+
+      const tdStatus = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = `status ${statusClass[row.status] || "status-legacy"}`;
+      badge.textContent = row.status;
+      tdStatus.appendChild(badge);
+
+      tr.append(tdModel, tdVersion, tdStrength, tdStatus);
+      frag.appendChild(tr);
+    });
+  });
+
+  tbody.appendChild(frag);
+</script>
+</body>
+</html>
